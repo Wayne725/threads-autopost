@@ -16,6 +16,7 @@ COLUMNS = [
     "text",
     "reply_text",
     "product_id",
+    "image_url",
     "note",
     "thread_id",
     "reply_thread_id",
@@ -31,6 +32,10 @@ PRODUCT_COLUMNS = [
     "highlights",
     "audience",
     "enabled",
+    "commission_rate",
+    "price_hint",
+    "sub_id",
+    "priority",
 ]
 
 STATUSES = {"draft", "approved", "publishing", "posted", "rejected"}

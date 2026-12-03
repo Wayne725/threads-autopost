@@ -1,4 +1,24 @@
-product_id,name,url,category,highlights,audience,enabled
-wet-wipes,純水大抽數濕紙巾,https://s.shopee.tw/2gCxPDbu3k,日用消耗品,無酒精純水不刺激、大抽數單價低、湊免運必備消耗品,租屋族、小資族、家庭常備,true
-phone-stand,可調角度穩固手機支架,https://s.shopee.tw/6VPfyHUsek,3C配件,角度可調、底座穩固、抬高視線減少低頭脖子痠,學生、宿舍追劇、線上上課、上班族,true
-weighted-eye-mask,重力遮光眼罩,https://s.shopee.tw/60TPNO5RNH,居家助眠,遮光服貼不易透光、微重量包覆感幫助放鬆,租屋族、淺眠、室友晚睡開燈的人,true
+product_id,name,url,category,highlights,audience,enabled,commission_rate,price_hint,sub_id,priority
+1212promo,蝦皮 12.12 狂歡生日慶主會場,https://s.shopee.tw/5fqnYKnf4W,雙12活動會場,官方雙12全站折價券、商城85折/88折券與整點瘋搶總入口，結帳前必先領券防買貴,所有蝦皮網購族、雙12備戰清購物車的人,true,跨店歸因,--,threads/1212promo,high
+freeship,蝦皮免運與店到店領券專區,https://s.shopee.tw/BVr0Dw1DR,雙12活動會場,官方免運券集中領取入口，避免湊單多花冤枉錢，下單前先領再結帳,常買百元日用品、超商與店到店取貨族,true,跨店歸因,--,threads/freeship,high
+paulaschoice,Paula's Choice 寶拉珍選 官方旗艦店,https://s.shopee.tw/40iZZSOU93,品牌旗艦加碼,官方直營正貨保證、水楊酸身體乳與精華液明星品、官方旗艦店領券活動划算不怕買到假貨,注重成分保養、怕買到水貨假貨的小資族,true,最高13%,--,threads/paulaschoice,high
+kangol,KANGOL 官方授權旗艦店,https://s.shopee.tw/6q2kwhrepe,品牌旗艦加碼,12月送禮活動5折起、經典帆布包與鐘型帽百搭不挑人、品牌授權正貨包裝體面,大學生、情侶送禮、聖誕交換禮物族,true,最高17%,--,threads/kangol,high
+damobencao,達摩本草 品牌旗艦館,https://s.shopee.tw/9V3W7ccMFv,品牌旗艦加碼,台灣知名保健品牌官方館、12月活動雙券疊加回饋高、葉黃素與益生菌日常補給適合箱購囤貨,長時間盯螢幕上班族、外食族、幫家人補貨的人,true,最高13%,--,threads/damobencao,normal
+innisfree,INNISFREE 官方旗艦店,https://s.shopee.tw/8VAyviHS2y,品牌旗艦加碼,韓系保養官方旗艦店、綠茶保濕系列與A醇修護組適合換季乾燥肌、官方組合贈品多,學生族、小資女、冬季換季保濕需求者,true,最高6%,--,threads/innisfree,normal
+speaker,TWS 重低音無線藍牙喇叭,https://s.shopee.tw/60TdxVD0mG,聖誕交換禮物,累積破萬筆銷量、支援TWS串聯立體聲並附音源線、三百多元價位男女收到都實用不踩雷,聖誕300到500元交換禮物、租屋追劇聽歌族,true,19%,NT$339,threads/speaker,high
+powerbank,ADAM 亞果元素 VIONTA Q 輕巧自帶線行動電源,https://s.shopee.tw/3B9SaQBd4j,聖誕交換禮物,台灣知名3C品牌亞果元素、自帶線免多帶充電線、清楚標示Wh與CCC認證可安心帶上飛機出國,出國旅遊族、通勤學生、500到600元交換禮物,true,11%,NT$599,threads/powerbank,high
+candlelamp,原木定時香氛融蠟燈（附燈泡2顆）,https://s.shopee.tw/4qHgZaFEcq,聖誕交換禮物,不用點火沒有黑煙更安全、租屋處禁止明火也能用、原木底座具備定時功能且附備用燈泡,租屋族、喜歡房間儀式感、300元交換禮物,true,10%,NT$298,threads/candlelamp,high
+handcream,UNICAT 香氛護手霜5入節慶禮盒,https://s.shopee.tw/1CQoU8uhw,聖誕交換禮物,一盒5支不同香味可分送或放包包辦公室、質地清爽好吸收不黏鍵盤、禮盒包裝免另外包禮物,上班族、冬天手乾裂的人、300元交換禮物安全牌,true,12%,NT$328,threads/handcream,normal
+massagepillow,溫感揉捏肩胛背部按摩枕,https://s.shopee.tw/qlXo017tX,聖誕交換禮物,針對肩胛骨與腰背穴位設計、靠在椅背或沙發就能按、適合送久坐上班族或長輩,久坐電腦族、肩頸僵硬者、600元實用系禮物,true,11%,NT$609,threads/massagepillow,normal
+dehumidifier,五合一靜音節能小空間除濕機,https://s.shopee.tw/30q2Nq5rZ1,冬季保暖除濕,累積5000筆以上銷量、小體積靜音省電不佔套房走道、改善冬天北部租屋處衣櫃與角落潮濕悶味,租屋小套房、學生宿舍、預算有限的除濕需求者,true,7%,NT$1199,threads/dehumidifier,high
+electricblanket,110V台灣現貨 石墨烯定時可水洗雙人電熱毯,https://s.shopee.tw/50b6lXgBdV,冬季保暖除濕,台灣110V電壓免轉接、耗電量遠低於大型電暖器更省租屋一度5元電費、法蘭絨材質支援定時與水洗,怕冷租屋族、冬天手腳冰冷睡不著的人,true,11%,NT$926,threads/electricblanket,high
+thermos,ALLGO 栗子304不鏽鋼保溫瓶,https://s.shopee.tw/9zzmie7R3r,冬季保暖除濕,304不鏽鋼內膽好清洗不留異味、累積破千銷量、冬天裝熱飲省下手搖飲與超商熱咖啡開銷,通勤上班族、學生、隨身帶水省錢族,true,11%,NT$450,threads/thermos,normal
+handwarmer,分離式磁吸二合一速熱暖手寶,https://s.shopee.tw/4fyGMtILVP,冬季保暖除濕,磁吸分離式設計可兩隻手各握一個或跟另一半分享、開機速熱且可重複充電比拋棄式暖暖包環保省錢,機車通勤族、早八學生、容易手冰冷的人,true,12.4%,NT$158,threads/handwarmer,normal
+heater,Kolin歌林 可壁掛PTC陶瓷瞬熱電暖器,https://s.shopee.tw/AKcd7M2i8n,冬季保暖除濕,台灣歌林家電品牌售後較安心、PTC陶瓷三秒瞬熱、可壁掛省地板空間且適合寒流洗澡前後暖房,家有長輩寵物、小坪數租屋寒流保暖需求,true,3%,NT$1880,threads/heater,low
+monitorlamp,LED 護眼螢幕掛燈,https://s.shopee.tw/7Kz1YA6sU6,3C書桌配件,直接夾在螢幕上方完全不佔小書桌空間、非對稱光源照亮桌面不反光刺眼、改善宿舍檯燈死角,住宿生、小書桌租屋族、夜間趕報告工程師,true,21%,NT$380,threads/monitorlamp,high
+gancharger,CW 氮化鎵 PD Type-C 快充頭,https://s.shopee.tw/5qADlSAYF6,3C書桌配件,月銷5000顆以上高人氣、氮化鎵體積小不卡延長線隔壁插孔、支援手機平板PD快充百元高CP值,手機多裝置使用者、通勤隨身備用充電頭,true,11%,NT$149,threads/gancharger,high
+powerstrip,台灣製造 新安規過載自動斷電獨立開關延長線,https://s.shopee.tw/6An4A7iENU,3C書桌配件,月銷破萬條、台灣製造符合新安規防火材質、過載自動斷電加上獨立開關不用反覆拔插頭更省待機電,租屋族老舊插座安全升級、書桌家電多的人,true,4%,NT$118,threads/powerstrip,normal
+laundrypods,白蘭 4X極淨酵素抗病毒洗衣球補充包多入組,https://s.shopee.tw/8VAywOeI0Y,日用消耗囤貨,官方直營大組數單顆成本低、專攻冬天室內晾曬抗臭與抗菌除螨、定量一顆不沾手不倒過量,沒陽台只能室內晾衣的租屋族、大促囤日用品族,true,9%,NT$426,threads/laundrypods,high
+wet-wipes,純水大抽數濕紙巾,https://s.shopee.tw/2gCxPDbu3k,日用消耗品,無酒精純水不刺激、大抽數單價低、湊免運必備消耗品,租屋族、小資族、家庭常備,true,1%,--,legacy,low
+phone-stand,可調角度穩固手機支架,https://s.shopee.tw/6VPfyHUsek,3C配件,角度可調、底座穩固、抬高視線減少低頭脖子痠,學生、宿舍追劇、線上上課、上班族,true,1%,--,legacy,low
+weighted-eye-mask,重力遮光眼罩,https://s.shopee.tw/60TPNO5RNH,居家助眠,遮光服貼不易透光、微重量包覆感幫助放鬆,租屋族、淺眠、室友晚睡開燈的人,true,1%,--,legacy,low

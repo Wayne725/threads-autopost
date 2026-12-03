@@ -2,10 +2,18 @@ name: Threads 排程發文
 
 on:
   schedule:
-    # GitHub 用 UTC：04:17 = 台北 12:17，13:17 = 台北 21:17（避開整點排程壅塞）
-    - cron: "17 4 * * *"
-    - cron: "17 13 * * *"
+    # GitHub 用 UTC：鎖定台灣三大流量尖峰（07:50 通勤、12:15 午休、20:55 晚間滑手機）
+    # 搭配下方 --quiet-hours 00:30-07:00 與 --min-interval-minutes 180，徹底防止 GitHub 延遲導致凌晨發文或連發
+    - cron: "50 23 * * *"
+    - cron: "15 4 * * *"
+    - cron: "55 12 * * *"
   workflow_dispatch:
+    inputs:
+      force_now:
+        description: "忽略冷門時段與最小間隔限制，立即發文"
+        required: false
+        type: boolean
+        default: false
 
 # 同時只跑一個，避免兩個工作搶同一篇
 concurrency:
@@ -18,6 +26,14 @@ permissions:
 jobs:
   publish:
     runs-on: ubuntu-latest
+    env:
+      LLM_API_KEY: ${{ secrets.LLM_API_KEY }}
+      LLM_BASE_URL: ${{ vars.LLM_BASE_URL }}
+      LLM_MODEL: ${{ vars.LLM_MODEL }}
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      GEMINI_MODEL: ${{ vars.GEMINI_MODEL || '' }}
+      THREADS_ACCESS_TOKEN: ${{ secrets.THREADS_ACCESS_TOKEN }}
+      THREADS_USER_ID: ${{ secrets.THREADS_USER_ID || 'me' }}
     steps:
       - uses: actions/checkout@v4
 
@@ -27,24 +43,24 @@ jobs:
 
       - run: pip install pandas requests
 
-      # 庫存低於 6 篇 approved 時自動用高科 iAI（或 Gemini）補貨到 10 篇
+      # 庫存低於 6 篇 approved 時自動用高科 iAI（或 Gemini）補貨到 12 篇（每 2 篇乾貨搭 1 篇高分潤推薦）
       - name: 自動補齊不重複草稿
         if: env.LLM_API_KEY != '' || env.GEMINI_API_KEY != ''
         continue-on-error: true
-        run: python -m autopost generate --min-queue 6 --target-queue 10 --status approved
-        env:
-          LLM_API_KEY: ${{ secrets.LLM_API_KEY }}
-          LLM_BASE_URL: ${{ vars.LLM_BASE_URL }}
-          LLM_MODEL: ${{ vars.LLM_MODEL }}
-          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-          GEMINI_MODEL: ${{ vars.GEMINI_MODEL || '' }}
+        run: python -m autopost generate --min-queue 6 --target-queue 12 --ratio 2 --status approved
 
       # 預設試跑；在 repo 的 Variables 設 THREADS_LIVE=true 才會真的發文
       - name: 發文
-        run: python -m autopost publish ${{ vars.THREADS_LIVE == 'true' && '--live' || '' }}
-        env:
-          THREADS_ACCESS_TOKEN: ${{ secrets.THREADS_ACCESS_TOKEN }}
-          THREADS_USER_ID: ${{ secrets.THREADS_USER_ID || 'me' }}
+        run: |
+          extra_args=()
+          if [ "${{ vars.THREADS_LIVE }}" = "true" ]; then
+            extra_args+=(--live)
+          fi
+          if [ "${{ inputs.force_now }}" != "true" ]; then
+            extra_args+=(--quiet-hours "${{ vars.THREADS_QUIET_HOURS || '00:30-07:00' }}")
+            extra_args+=(--min-interval-minutes "${{ vars.THREADS_MIN_INTERVAL_MINUTES || '180' }}")
+          fi
+          python -m autopost publish "${extra_args[@]}"
 
       # 就算發文失敗也要把已寫入的狀態存回 repo，下次才不會重發
       - name: 存回佇列狀態

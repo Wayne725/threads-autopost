@@ -15,46 +15,48 @@ GENERATION_SIMILARITY_THRESHOLD = 0.65
 GENERATION_HOOK_THRESHOLD = 0.72
 GENERATION_RECENT_COUNT = 50
 PRODUCT_COOLDOWN_DAYS = 14
+MAX_PARAGRAPH_LENGTH = 120
+PRIORITY_RANK = {"high": 0, "normal": 1, "": 1, "low": 2}
 
 CONTENT_PILLARS: list[tuple[str, str]] = [
-    ("比價與促銷識破", "拆解電商促銷常見套路、查歷史價格或比價技巧"),
-    ("評價與賣場篩選", "怎麼從商品評價、賣場資訊、出貨地與回覆率避開雷店"),
-    ("運費與免運策略", "運費陷阱、免運券使用時機、湊單到底划不划算"),
-    ("折價券與蝦幣實測", "疊券順序、賣場券與平台券差別、蝦幣折抵怎麼算最省"),
-    ("網購防衝動心法", "避免半夜亂買、購物車冷卻、預算控制與斷捨離"),
-    ("網購開箱與退貨自保", "開箱錄影重點、尺寸色差踩雷、安心退與客服溝通技巧"),
-    ("日用消耗品囤貨法則", "衛生紙/洗劑/個人用品怎麼算單價、避免囤到過期受潮"),
-    ("租屋小資採購術", "租屋族買家具小物不踩雷、搬家好帶走又高 CP 值的挑法"),
-    ("3C 配件避雷指南", "充電線、行動電源、保護貼、手機殼等配件挑選重點"),
-    ("換季與節日買物時機", "什麼時候買換季家電、保暖或消暑用品最容易撿便宜"),
+    ("比價與促銷識破", "拆解電商促銷常見套路、查歷史價格或真假折扣分辨技巧"),
+    ("評價與賣場篩選", "怎麼從商品評價、賣場資訊、出貨地與附圖評論避開雷店"),
+    ("運費與免運策略", "運費陷阱、免運券使用時機、硬湊免運到底划不划算"),
+    ("大促領券與結帳避坑", "大促前怎麼列清單鎖預算、避免為了滿額折抵買回一堆閒置品"),
+    ("網購防衝動心法", "避免半夜亂買、購物車冷卻法則、區分『想要』跟『每天會用』"),
+    ("網購開箱與退貨自保", "開箱錄影重點、尺寸色差踩雷、鑑賞期規範與退貨自保技巧"),
+    ("日用消耗品囤貨法則", "衛生紙/洗衣球/清潔用品怎麼算單次成本、避免囤到受潮佔空間"),
+    ("租屋小資採購術", "租屋族買家電收納不踩雷、省電費且搬家好帶走的高 CP 值挑法"),
+    ("3C 配件避雷指南", "快充頭、行動電源登機標示、延長線安規與桌面燈具挑選重點"),
+    ("冬季防潮與保暖對策", "台灣冬天濕冷租屋處怎麼除濕防霉、室內晾衣防臭與省電保暖"),
     ("賣場話術與標題拆解", "看懂「官方直營」「現貨秒出」「台灣出貨」「升級款」的真實含義"),
-    ("網購取貨與物流習慣", "超商取貨、蝦皮店到店、宅配的時效差異與省運費搭配"),
-    ("合購與湊滿額技巧", "跟室友或同事合買怎麼分攤運費與滿額折抵最不容易尷尬"),
-    ("生活小痛點微改造", "不用花大錢就能明顯提升居家或書桌舒適度的小改變"),
-    ("網購踩雷經驗互動", "用輕鬆問句邀請大家留言分享自己遇過的網購奇葩或省錢經驗"),
-    ("平價替代挑選思維", "哪些東西買平價款就夠用、哪些真的不能省錢買最便宜的"),
+    ("交換禮物紅黑榜互動", "300/500/1000元交換禮物收到最開心 vs 最崩潰的品項討論"),
+    ("合購與湊滿額技巧", "跟室友或同事合買怎麼分攤運費與折扣最清楚不尷尬"),
+    ("書桌與睡眠微改造", "不用換貴家具，花幾百塊解決久坐、桌面雜亂或淺眠的小改變"),
+    ("網購踩雷經驗蓋樓", "丟出高共鳴網購翻車或神物問題，邀請網友留言蓋樓避雷"),
+    ("平價替代與原廠抉擇", "哪些消耗品買平價款就夠用、哪些涉及安全與壽命絕對不能貪便宜"),
 ]
 
 POST_FORMATS: list[tuple[str, str]] = [
-    ("條列清單型", "第一段用一句反差或痛點勾住人（結尾可加 👇），第二段條列 3 個具體可執行的重點"),
-    ("反常識觀點型", "第一段提出一個顛覆多數人習慣的購物觀點，第二段解釋背後原因和實際做法"),
-    ("互動提問型", "第一段分享自己的小習慣或困擾並丟出開放式問題，第二段補充 1-2 個延伸觀察或留空"),
-    ("避雷故事型", "第一段講一個具體的網購踩雷或差點花冤枉錢的情境，第二段整理成 2-3 個避坑檢查點"),
-    ("對比選擇型", "第一段對比兩種常見買法（A vs B），第二段拆解什麼情況該選哪一種"),
+    ("條列清單型", "第一段用一句反差結論或具體痛點勾住人（結尾加 👇），第二段分點條列 3 個立即可用的判斷標準"),
+    ("反常識觀點型", "第一段直接拋出顛覆多數人習慣的一句真話，第二段拆解背後算式與實際做法"),
+    ("二選一投票互動型", "第一段丟出具體 A vs B 兩難情境請大家選邊站，第二段補充你實測後的選擇理由"),
+    ("避雷故事型", "第一段用兩句話講一個超有畫面的網購踩雷現場，第二段整理成 3 個避坑檢查點"),
+    ("預算分級攻略型", "第一段點出同類東西價差很大的迷思，第二段按需求或預算拆解怎麼挑最不浪費"),
 ]
 
-SYSTEM_PROMPT = """你是一位在台灣經營 Threads 的省錢網購與生活好物分享創作者，熟悉蝦皮購物、小資租屋生活與理性消費。
+SYSTEM_PROMPT = """你是一位在台灣經營 Threads 的高互動「省錢網購與租屋好物實測」創作者，熟悉蝦皮購物、小資租屋生活與理性消費。
 
-寫作風格要求：
-- 使用道地台灣繁體中文與台灣用語（例如：超商、蝦皮、划算、踩雷、租屋、優惠券、免運）。
-- 語氣自然像真人聊天、真誠分享實用經驗，不要像業配公關稿，也不要用過度誇張的驚嘆號或「家人們」「寶子們」等大陸用語。
-- 不要加 #hashtag 標籤。
-- 採用 Threads 兩段式串文：
-  - text（第一段）：短而有勾子，約 40～140 字，讓人想點開看下一段。
-  - reply_text（第二段）：承接第一段的乾貨、步驟、結論或商品推薦，約 80～280 字（互動提問型可留空）。
-  - 兩段都必須嚴格小於 450 字（絕對不可超過 500 字）。
-- 絕不捏造商品規格、價格或網址；沒有提供網址時，內文不可出現任何 http/https 連結。
-- 必須嚴格避開「已發過或待發的貼文清單」中的主題、切入點、開場句型與結論，確保每篇都有全新角度。
+寫作與排版鐵律（違反會被系統退稿）：
+1. 道地台灣繁體中文與口語（超商、店到店、蝦皮、划算、踩雷、租屋、免運、交換禮物），自然像朋友講真話，嚴禁業配公關腔，嚴禁「家人們」「寶子們」「親」「種草」「拔草」等中國大陸用語，不要加 #hashtag。
+2. 前兩行定生死（強鉤子）：第一句禁止「上次我想買…」「很多人習慣…」這種平鋪直敘日記開頭，必須直接拋出「反常識結論」「具體金額反差」「超痛生活場景」或「二選一提問」。
+3. 手機閱讀友善留白：嚴禁超過 100 字不換行的文字牆！每 1～2 句就換行空行，條列點務必獨立成行（1. / 2. / 3.）。
+4. Threads 兩段式串文結構：
+   - text（第一段主文）：短而有力，約 35～130 字，製造好奇心或互動慾望，**第一段絕對不可放任何網址**（避免演算法降權）。
+   - reply_text（第二段串文）：承接第一段給出具體乾貨、清單或推薦連結，約 70～260 字，必須分段換行。
+   - 兩段都必須嚴格小於 450 字（絕對不可超過 500 字）。
+5. 事實查核鐵律：絕不捏造商品未提供的規格、折扣折數，也**絕不編造不確定的平台規則數字**（例如不要亂寫蝦幣折抵上限幾 % 或系統折抵順序，除非題目有明確提供）；沒有提供商品網址時，內文不可出現任何 http/https 連結。
+6. 嚴格避開「已發過或待發的貼文清單」中的主題、切入點與開場句型。
 
 回傳 JSON，包含三個欄位：text、reply_text、topic（一句 10 字內的主題摘要）。"""
 
@@ -120,7 +122,8 @@ def _select_product(
         if pid in blocked_ids or url in blocked_urls:
             continue
         ts = last_used.get(pid)
-        sort_key = (0, pd.Timestamp.min.tz_localize("UTC")) if ts is None else (1, ts)
+        prio = PRIORITY_RANK.get(str(prod.get("priority", "")).strip().lower(), 1)
+        sort_key = (0, prio, pd.Timestamp.min.tz_localize("UTC")) if ts is None else (1, prio, ts)
         eligible.append((sort_key, prod))
 
     if not eligible:
@@ -174,19 +177,26 @@ def _build_user_prompt(
         "",
     ]
     if product is not None:
+        price_hint = str(product.get("price_hint", "")).strip()
+        price_line = (
+            f"- 參考價位帶：{price_hint}（僅供描述價位門檻參考，實際價格以賣場當下為準，勿保證最低價）"
+            if price_hint and price_hint != "--"
+            else "- 參考價位帶：以賣場頁面為準（請勿自行猜測金額）"
+        )
         parts.extend(
             [
-                "本次任務：寫一篇「自然帶出商品推薦」的兩段式 Threads 貼文。",
-                f"- 商品名稱：{product['name']}",
+                "本次任務：寫一篇「自然帶出商品或活動會場推薦」的兩段式 Threads 貼文。",
+                f"- 推廣項目名稱：{product['name']}",
                 f"- 分類：{product['category']}",
-                f"- 核心賣點：{product['highlights']}",
+                f"- 核心賣點（僅限使用以下事實）：{product['highlights']}",
                 f"- 適合族群：{product['audience']}",
+                price_line,
                 f"- 分潤連結：{product['url']}",
                 f"- 建議格式：{fmt[0]}（{fmt[1]}）",
                 "- 規則：",
-                "  1. 第一段從真實生活痛點或使用情境切入，不要一開始就硬推銷，第一段不要放連結。",
-                f"  2. 第二段分享挑選重點或實際解決方式，文末自然附上完整連結 `{product['url']}`，並在最後加上 `（含分潤連結）`。",
-                "  3. 不要杜撰商品未提供的規格、折扣或價格。",
+                "  1. 第一段（text）從具體生活痛點、省錢算式或使用情境切入，結尾引導往下看（如 👇），**第一段絕對不要放連結**。",
+                f"  2. 第二段（reply_text）分段條列挑選重點或實測解法，文末自然附上完整連結 `{product['url']}`，並在最後獨立一行加上 `（含分潤連結）`。",
+                "  3. 嚴禁整段超過 100 字不換行，請保持短句與空行節奏；不要杜撰未提供的規格或折扣。",
             ]
         )
     else:
@@ -212,6 +222,15 @@ def _build_user_prompt(
     return "\n".join(parts)
 
 
+def _check_readability(field_name: str, content: str) -> str | None:
+    for line in (content or "").splitlines():
+        # 移除網址長度避免長連結誤觸單行字數檢查
+        without_urls = " ".join(tok for tok in line.split() if not tok.startswith(("http://", "https://"))).strip()
+        if len(without_urls) > MAX_PARAGRAPH_LENGTH:
+            return f"{field_name} 有單段超過 {MAX_PARAGRAPH_LENGTH} 字未換行，請拆成短句並空行分段"
+    return None
+
+
 def validate_candidate(
     text: str,
     reply_text: str,
@@ -226,15 +245,23 @@ def validate_candidate(
     if len(reply_text) > MAX_LENGTH:
         return f"reply_text 有 {len(reply_text)} 字，超過 {MAX_LENGTH} 字上限"
 
+    for fname, val in (("text", text), ("reply_text", reply_text)):
+        spacing_err = _check_readability(fname, val)
+        if spacing_err:
+            return spacing_err
+
+    root_urls = extract_urls(text)
     combined = f"{text}\n{reply_text}"
     urls = extract_urls(combined)
 
     if product is not None:
+        if root_urls:
+            return "第一段（text）不可放網址（會影響 Threads 觸及），請將分潤連結改放第二段（reply_text）"
         expected_url = product["url"].strip()
-        if expected_url not in combined:
-            return f"分潤文缺少指定商品連結 {expected_url}"
-        if "含分潤" not in combined:
-            return "分潤文缺少「（含分潤連結）」揭露標示"
+        if expected_url not in extract_urls(reply_text) and expected_url not in reply_text:
+            return f"分潤文第二段缺少指定商品連結 {expected_url}"
+        if "含分潤" not in reply_text:
+            return "分潤文第二段缺少「（含分潤連結）」揭露標示"
         extra_urls = urls - {expected_url}
         if extra_urls:
             return f"分潤文包含未授權的外部連結：{sorted(extra_urls)[0]}"

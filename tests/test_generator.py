@@ -237,3 +237,102 @@ def test_openai_compatible_retries_without_response_format_on_400(monkeypatch):
     result = client.generate_draft("sys", "user")
     assert result == {"text": "成功", "reply_text": "內容", "topic": "測試"}
     assert len(calls) == 2 and "response_format" not in calls[1]
+
+
+def test_rejects_wall_of_text_and_url_in_root_post(tmp_path):
+    q = write_queue(
+        tmp_path / "posts.csv",
+        [
+            {"post_id": "p001", "status": "approved", "text": "純乾貨一"},
+            {"post_id": "p002", "status": "approved", "text": "純乾貨二"},
+            {"post_id": "p003", "status": "approved", "text": "純乾貨三"},
+        ],
+    )
+    p = write_products(
+        tmp_path / "products.csv",
+        [
+            {
+                "product_id": "lamp-1",
+                "name": "螢幕掛燈",
+                "url": "https://s.shopee.tw/LAMP01",
+                "category": "3C配件",
+                "highlights": "不佔桌面空間",
+                "audience": "租屋族",
+                "enabled": "true",
+                "priority": "high",
+            }
+        ],
+    )
+    llm = FakeLLM(
+        [
+            # 第 1 次：超過 120 字未換行的文字牆
+            {"text": "這是一段超級長完全沒有換行的文字牆" * 9, "reply_text": "短回覆", "topic": "文字牆"},
+            # 第 2 次：把網址塞在第一段主文
+            {
+                "text": "桌面太小推薦這個 https://s.shopee.tw/LAMP01",
+                "reply_text": "真的好用（含分潤連結）",
+                "topic": "首段塞網址",
+            },
+            # 第 3 次：符合分段與第二段放連結規範
+            {
+                "text": "書桌太小放不下檯燈的人，改用夾式螢幕掛燈直接省下一大塊空間 👇",
+                "reply_text": "非對稱光源不反光刺眼。\n\n看這款 👇\nhttps://s.shopee.tw/LAMP01\n（含分潤連結）",
+                "topic": "螢幕掛燈",
+            },
+        ]
+    )
+    log = generator.run(q, llm, products_path=p, count=1, status="approved", seed=3)
+    queue = load_queue(q)
+    assert len(queue) == 4
+    assert queue.iloc[-1].product_id == "lamp-1"
+    assert "未換行" in llm.prompts[1]
+    assert "第一段（text）不可放網址" in llm.prompts[2]
+    assert any("新增 1/1 篇" in line for line in log)
+
+
+def test_priority_selects_high_before_low(tmp_path):
+    q = write_queue(
+        tmp_path / "posts.csv",
+        [
+            {"post_id": "p001", "status": "approved", "text": "純乾貨一"},
+            {"post_id": "p002", "status": "approved", "text": "純乾貨二"},
+            {"post_id": "p003", "status": "approved", "text": "純乾貨三"},
+        ],
+    )
+    p = write_products(
+        tmp_path / "products.csv",
+        [
+            {
+                "product_id": "low-item",
+                "name": "低分潤舊品",
+                "url": "https://s.shopee.tw/LOW01",
+                "category": "日用",
+                "highlights": "普通",
+                "audience": "一般",
+                "enabled": "true",
+                "priority": "low",
+            },
+            {
+                "product_id": "high-item",
+                "name": "高分潤強打品",
+                "url": "https://s.shopee.tw/HIGH99",
+                "category": "3C",
+                "highlights": "超強",
+                "audience": "學生",
+                "enabled": "true",
+                "priority": "high",
+            },
+        ],
+    )
+    llm = FakeLLM(
+        [
+            {
+                "text": "這顆高分潤強打配件真的解決桌面大痛點 👇",
+                "reply_text": "重點整理如下。\nhttps://s.shopee.tw/HIGH99\n（含分潤連結）",
+                "topic": "強打品",
+            }
+        ]
+    )
+    generator.run(q, llm, products_path=p, count=1, status="approved", seed=5)
+    queue = load_queue(q)
+    assert queue.iloc[-1].product_id == "high-item"

@@ -16,7 +16,7 @@ class FakeClient:
         self.calls = 0
         self.fail_on_call = fail_on_call
 
-    def publish_text(self, text, reply_to_id=None):
+    def publish_text(self, text, reply_to_id=None, image_url=None):
         self.calls += 1
         if self.calls == self.fail_on_call:
             raise RuntimeError("網路斷線")
@@ -24,7 +24,7 @@ class FakeClient:
         if reply_to_id:
             self.replies.append({"id": post_id, "text": text, "replied_to": {"id": reply_to_id}})
         else:
-            self.posts.append({"id": post_id, "text": text})
+            self.posts.append({"id": post_id, "text": text, "image_url": image_url or ""})
         return post_id
 
     def recent_posts(self, limit=25):
@@ -163,3 +163,70 @@ def test_empty_user_id_falls_back_to_me(monkeypatch):
     client = make_client()
     assert client.user_id == "me"
     assert ThreadsClient("dummy-token", user_id="   ").user_id == "me"
+
+
+def test_quiet_hours_skips_dead_morning_and_publishes_at_peak(queue_path):
+    from autopost.store import TAIPEI
+
+    make_queue(queue_path, [{"post_id": "p1", "status": "approved", "text": "雙12省錢攻略"}])
+    client = FakeClient()
+
+    # 凌晨 04:56 應自動暫緩不發
+    dead_hour = pd.Timestamp("2026-12-04 04:56:00", tz=TAIPEI)
+    log_skip = publisher.run(queue_path, client, live=True, quiet_hours="00:30-07:00", now=dead_hour)
+    assert any("[暫緩]" in line for line in log_skip)
+    assert load_queue(queue_path).iloc[0].status == "approved"
+    assert client.calls == 0
+
+    # 中午 12:15 正常發出
+    peak_hour = pd.Timestamp("2026-12-04 12:15:00", tz=TAIPEI)
+    log_pub = publisher.run(queue_path, client, live=True, quiet_hours="00:30-07:00", now=peak_hour)
+    assert any("[已發]" in line for line in log_pub)
+    assert load_queue(queue_path).iloc[0].status == "posted"
+
+
+def test_overnight_quiet_hours_wrap():
+    from autopost.store import TAIPEI
+
+    assert publisher.is_quiet_hour(pd.Timestamp("2026-12-04 23:45:00", tz=TAIPEI), "23:30-07:00") is True
+    assert publisher.is_quiet_hour(pd.Timestamp("2026-12-04 05:10:00", tz=TAIPEI), "23:30-07:00") is True
+    assert publisher.is_quiet_hour(pd.Timestamp("2026-12-04 08:00:00", tz=TAIPEI), "23:30-07:00") is False
+
+
+def test_min_interval_prevents_back_to_back_bursts(queue_path):
+    from autopost.store import TAIPEI
+
+    make_queue(
+        queue_path,
+        [
+            {"post_id": "p1", "status": "posted", "text": "剛發過的貼文", "posted_at": "2026-12-04T12:00:00+08:00"},
+            {"post_id": "p2", "status": "approved", "text": "下一篇完全不同的主題內容"},
+        ],
+    )
+    client = FakeClient()
+
+    too_soon = pd.Timestamp("2026-12-04 13:00:00", tz=TAIPEI)
+    log_skip = publisher.run(queue_path, client, live=True, min_interval_minutes=180, now=too_soon)
+    assert any("最小間隔" in line for line in log_skip)
+    assert load_queue(queue_path).set_index("post_id").at["p2", "status"] == "approved"
+
+    later = pd.Timestamp("2026-12-04 15:30:00", tz=TAIPEI)
+    publisher.run(queue_path, client, live=True, min_interval_minutes=180, now=later)
+    assert load_queue(queue_path).set_index("post_id").at["p2", "status"] == "posted"
+
+
+def test_image_url_validation_and_publishing(queue_path):
+    make_queue(
+        queue_path,
+        [
+            {"post_id": "p1", "status": "approved", "text": "無效本地圖片路徑", "image_url": "./local.png"},
+            {"post_id": "p2", "status": "approved", "text": "合法公開圖片貼文", "image_url": "https://img.example.com/pic.jpg"},
+        ],
+    )
+    client = FakeClient()
+    publisher.run(queue_path, client, live=True)
+    q = load_queue(queue_path).set_index("post_id")
+    assert q.at["p1", "status"] == "rejected"
+    assert "image_url" in q.at["p1", "note"]
+    assert q.at["p2", "status"] == "posted"
+    assert client.posts[0]["image_url"] == "https://img.example.com/pic.jpg"

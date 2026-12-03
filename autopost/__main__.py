@@ -4,7 +4,7 @@ import argparse
 import os
 import sys
 
-from . import generator, publisher
+from . import generator, hub, insights, publisher
 from .gemini_api import DEFAULT_MODEL as DEFAULT_GEMINI_MODEL
 from .gemini_api import GeminiClient
 from .llm_api import OpenAICompatibleClient
@@ -58,6 +58,17 @@ def main() -> None:
     pub = sub.add_parser("publish", help="發出下一篇 approved 草稿（預設試跑）")
     pub.add_argument("--live", action="store_true", help="真的發文")
     pub.add_argument("--max-posts", type=int, default=1)
+    pub.add_argument(
+        "--quiet-hours",
+        default=os.environ.get("THREADS_QUIET_HOURS", ""),
+        help="台北時間冷門禁發區間（例如 00:30-07:00，避免排程延遲在凌晨發文）",
+    )
+    pub.add_argument(
+        "--min-interval-minutes",
+        type=int,
+        default=int(os.environ.get("THREADS_MIN_INTERVAL_MINUTES") or 0),
+        help="與上一篇已發貼文的最小間隔分鐘數（例如 180，避免排程塞車後連續連發）",
+    )
 
     gen = sub.add_parser("generate", help="用高科 iAI（或相容 LLM API）自動補齊不重複草稿")
     gen.add_argument("--products", default="products.csv", help="分潤商品清單 CSV（預設 products.csv）")
@@ -73,6 +84,14 @@ def main() -> None:
     models_cmd = sub.add_parser("models", help="列出高科 iAI（OpenAI 相容 API）目前可用的模型名稱")
     models_cmd.add_argument("--base-url", default=None, help="OpenAI 相容 API 主機網址")
 
+    ins_cmd = sub.add_parser("insights", help="查詢已發布貼文的 Threads 瀏覽數、第二段點開率與互動漏斗")
+    ins_cmd.add_argument("--limit", type=int, default=15, help="查詢最近幾篇已發貼文（預設 15）")
+    ins_cmd.add_argument("--export", default=None, help="選填：匯出 CSV 檔案路徑（例如 insights.csv）")
+
+    hub_cmd = sub.add_parser("build-hub", help="從 products.csv 產生可放進 Threads 自介網址欄的手機版好物導購頁")
+    hub_cmd.add_argument("--products", default="products.csv", help="分潤商品清單 CSV（預設 products.csv）")
+    hub_cmd.add_argument("--output", default="docs/index.html", help="輸出 HTML 路徑（預設 docs/index.html）")
+
     sub.add_parser("check", help="檢查草稿長度與重複，不改任何東西")
     sub.add_parser("whoami", help="確認 token 對應的帳號")
     sub.add_parser("refresh-token", help="延長 token 效期並印出新 token")
@@ -81,7 +100,14 @@ def main() -> None:
 
     if args.command == "publish":
         client = make_client() if args.live else None
-        lines = publisher.run(args.queue, client, live=args.live, max_posts=args.max_posts)
+        lines = publisher.run(
+            args.queue,
+            client,
+            live=args.live,
+            max_posts=args.max_posts,
+            quiet_hours=args.quiet_hours or None,
+            min_interval_minutes=args.min_interval_minutes,
+        )
     elif args.command == "generate":
         llm = make_llm_client(model=args.model, base_url=args.base_url)
         lines = generator.run(
@@ -98,6 +124,11 @@ def main() -> None:
     elif args.command == "models":
         model_ids = make_openai_client(base_url=args.base_url).list_models()
         lines = model_ids or ["（查無可用模型）"]
+    elif args.command == "insights":
+        lines = insights.run(args.queue, make_client(), limit=args.limit, export_path=args.export)
+    elif args.command == "build-hub":
+        out = hub.build_bio_hub(products_path=args.products, output_path=args.output)
+        lines = [f"已生成 Threads 個人主頁導購總表：{out}"]
     elif args.command == "check":
         lines = publisher.check(args.queue)
     elif args.command == "whoami":

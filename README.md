@@ -1,6 +1,7 @@
-# Threads 排程發文
+# Threads 排程發文 × 蝦皮分潤自動化引擎
 
-從 `posts.csv` 依序發出你核准的貼文（支援兩段式串文），用 GitHub Actions 每天 12:00、21:00 自動執行。
+從 `posts.csv` 依序發出核准的兩段式串文（支援純文字與附圖），搭配 **高科 iAI / Gemini 自動補稿、凌晨冷門時段禁發保護、Sub_id 分潤追蹤與貼文成效漏斗分析**。
+> 📈 **流量冷啟動、主頁置頂串文案、蝦皮領款解鎖與海巡 SOP** 請直接閱讀 [`GROWTH_PLAYBOOK.md`](./GROWTH_PLAYBOOK.md)。
 
 ## 草稿流程
 
@@ -8,23 +9,27 @@
 
 | 欄位 | 說明 |
 |---|---|
-| `post_id` | 唯一編號，例如 `p003` |
-| `status` | `draft`（草稿）→ 你改成 `approved` 才會發 → `publishing` → `posted`；被擋下的變 `rejected` |
-| `text` | 第一段，最多 500 字 |
-| `reply_text` | 第二段（接在第一段下面的串文），可留空 |
-| `product_id` | 蝦皮商品 ID，同商品 14 天內不重推，可留空 |
+| `post_id` | 唯一編號，例如 `p014` |
+| `status` | `draft`（草稿）→ `approved`（待發）→ `publishing` → `posted`；不合規變 `rejected` |
+| `text` | 第一段主文（最多 500 字，自動檢查禁止塞外部網址防降權、禁止超過 120 字不換行） |
+| `reply_text` | 第二段串文（承接乾貨與分潤連結），可留空 |
+| `product_id` | 對應 `products.csv` 的商品代號，同商品或同連結 14 天內不重推 |
+| `image_url` | 選填：公開 `https://` 圖片網址，有填時主文自動以圖片貼文（`IMAGE`）發布 |
 | `note` | 被擋下的原因（程式自動填） |
 | 其餘欄位 | 程式自動填，不要手動改 |
 
 每次排程只發 **1 篇**，照檔案順序挑第一篇 `approved`。
 
 ```bash
-.venv/bin/python -m autopost check            # 檢查長度與重複
-.venv/bin/python -m autopost models           # 列出高科 iAI 可用模型名稱
-.venv/bin/python -m autopost generate --dry-run --count 2  # 試產 2 篇不寫入
-.venv/bin/python -m autopost generate         # 庫存低於 6 篇時自動補滿到 10 篇
-.venv/bin/python -m autopost publish          # 試跑：只顯示會發什麼
-.venv/bin/python -m autopost publish --live   # 真的發
+.venv/bin/python -m autopost check                                       # 檢查長度、排版與重複
+.venv/bin/python -m autopost models                                      # 列出高科 iAI 可用模型名稱
+.venv/bin/python -m autopost generate --dry-run --count 2 --ratio 2      # 試產 2 篇（2:1 乾貨配分潤）
+.venv/bin/python -m autopost generate --min-queue 6 --target-queue 12 --ratio 2
+.venv/bin/python -m autopost publish                                     # 試跑：只顯示會發什麼
+.venv/bin/python -m autopost publish --live --quiet-hours "00:30-07:00" --min-interval-minutes 180
+.venv/bin/python -m autopost insights --limit 15 --export insights.csv   # 查詢貼文瀏覽數與第二段點開率
+.venv/bin/python -m autopost build-hub                                   # 生成 Threads 主頁手機版導購總表 docs/index.html
+zsh scripts/install_launchd.sh                                           # 啟用 macOS 早午晚秒級準時排程
 ```
 
 > 排程跑完會把狀態 commit 回 repo，所以**改 `posts.csv` 或 `products.csv` 前先 `git pull`**，避免衝突。
@@ -38,13 +43,17 @@
 
 | 欄位 | 說明 |
 |---|---|
-| `product_id` | 唯一商品代號，例如 `wet-wipes` |
-| `name` | 商品名稱 |
-| `url` | 你的蝦皮分潤短網址（`https://s.shopee.tw/...`） |
-| `category` | 分類（如日用消耗品、3C配件） |
+| `product_id` | 唯一商品代號，例如 `monitorlamp` |
+| `name` | 商品或活動會場名稱 |
+| `url` | 蝦皮分潤短網址（`https://s.shopee.tw/...`，建議產生時帶上 `Sub_id1=threads` 與 `Sub_id2=<代號>`） |
+| `category` | 分類（如雙12活動會場、品牌旗艦加碼、冬季保暖除濕、聖誕交換禮物、3C書桌配件） |
 | `highlights` | 核心賣點（AI 只會寫你提供的事實，不亂掰） |
 | `audience` | 適合族群 |
 | `enabled` | `true` 才會被選中，`false` 暫停推廣 |
+| `commission_rate` | 選填：分潤比例備註（如 `21%`、`最高13%`） |
+| `price_hint` | 選填：參考價位帶（如 `NT$380`，供產稿描述價位門檻參考） |
+| `sub_id` | 選填：對應蝦皮點擊報告的 `Sub_id` 標記（如 `threads/monitorlamp`） |
+| `priority` | 選填：選品優先級（`high` > `normal` > `low`，優先挑選高分潤與當季強打品） |
 
 ## 不會重複發的機制
 

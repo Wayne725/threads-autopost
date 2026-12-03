@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>省錢網購 × 租屋實測好物清單</title>
+  <style>
+    :root {
+      --bg: #faf8f5;
+      --surface: #ffffff;
+      --ink: #1c1917;
+      --muted: #57534e;
+      --line: #e7e5e4;
+      --accent: #ea580c;
+      --accent-soft: #fff7ed;
+      --tag-bg: #f5f5f4;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang TC", "Noto Sans TC", sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+      padding: 20px 16px 48px;
+    }
+    .wrap { max-width: 520px; margin: 0 auto; }
+    header { margin-bottom: 18px; }
+    .eyebrow {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--accent);
+      background: var(--accent-soft);
+      border: 1px solid #fed7aa;
+      padding: 3px 10px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+    h1 { font-size: 22px; font-weight: 700; letter-spacing: -0.01em; margin-bottom: 6px; }
+    .sub { font-size: 13.5px; color: var(--muted); }
+    .hero-box {
+      background: var(--surface);
+      border: 1.5px solid #fdba74;
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 18px;
+    }
+    .hero-title { font-size: 13px; font-weight: 700; color: var(--accent); margin-bottom: 10px; }
+    .hero-grid { display: grid; gap: 10px; }
+    .hero-btn {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      text-decoration: none;
+      background: var(--accent);
+      color: #fff;
+      padding: 12px 14px;
+      border-radius: 12px;
+      font-weight: 600;
+      font-size: 14.5px;
+      transition: opacity 0.15s ease;
+    }
+    .hero-btn.secondary {
+      background: var(--accent-soft);
+      color: #9a3412;
+      border: 1px solid #fdba74;
+    }
+    .hero-btn:active { opacity: 0.85; }
+    .search-bar {
+      width: 100%;
+      padding: 11px 14px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: var(--surface);
+      font-size: 14px;
+      margin-bottom: 12px;
+      outline: none;
+    }
+    .search-bar:focus { border-color: var(--accent); }
+    .tabs {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 8px;
+      margin-bottom: 12px;
+      scrollbar-width: none;
+    }
+    .tabs::-webkit-scrollbar { display: none; }
+    .tab {
+      flex: 0 0 auto;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 500;
+      padding: 6px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    .tab.active {
+      background: var(--ink);
+      color: #fff;
+      border-color: var(--ink);
+    }
+    .list { display: grid; gap: 12px; }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .badge {
+      font-size: 11.5px;
+      color: var(--muted);
+      background: var(--tag-bg);
+      padding: 2px 8px;
+      border-radius: 6px;
+      white-space: nowrap;
+    }
+    .price { font-size: 13px; font-weight: 700; color: var(--accent); white-space: nowrap; }
+    .card h2 { font-size: 15.5px; font-weight: 650; line-height: 1.38; }
+    .desc { font-size: 13px; color: var(--muted); }
+    .cta {
+      margin-top: 4px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      text-decoration: none;
+      background: var(--ink);
+      color: #fff;
+      font-size: 13.5px;
+      font-weight: 600;
+      padding: 9px 14px;
+      border-radius: 10px;
+    }
+    footer {
+      margin-top: 28px;
+      text-align: center;
+      font-size: 12px;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <span class="eyebrow">更新日期：2026-12-03</span>
+      <h1>省錢網購 × 租屋實測好物清單</h1>
+      <p class="sub">結帳前先領上方全站免運與折價券，再挑實測不踩雷清單。</p>
+    </header>
+
+    <section class="hero-box" id="hero-section" style="display:none;">
+      <div class="hero-title">⚡ 下單前必領：官方優惠券入口</div>
+      <div class="hero-grid" id="hero-grid"></div>
+    </section>
+
+    <input type="search" id="q" class="search-bar" placeholder="搜尋關鍵字（例：交換禮物、除濕、行動電源…）" />
+    <div class="tabs" id="tabs"></div>
+    <main class="list" id="list"></main>
+
+    <footer>
+      本頁整理連結包含蝦皮分潤計畫推廣連結，點擊不會影響您的購買價格與優惠券折抵權益。
+    </footer>
+  </div>
+
+  <script>
+    const DATA = {"campaigns": [{"id": "1212promo", "name": "0", "url": "https://s.shopee.tw/5fqnYKnf4W", "category": "雙12活動會場", "highlights": "官方雙12全站折價券、商城85折/88折券與整點瘋搶總入口，結帳前必先領券防買貴", "audience": "所有蝦皮網購族、雙12備戰清購物車的人", "price": "", "priority": "high"}, {"id": "freeship", "name": "10", "url": "https://s.shopee.tw/BVr0Dw1DR", "category": "雙12活動會場", "highlights": "官方免運券集中領取入口，避免湊單多花冤枉錢，下單前先領再結帳", "audience": "常買百元日用品、超商與店到店取貨族", "price": "", "priority": "high"}], "items": [{"id": "laundrypods", "name": "1", "url": "https://s.shopee.tw/8VAywOeI0Y", "category": "日用消耗囤貨", "highlights": "官方直營大組數單顆成本低、專攻冬天室內晾曬抗臭與抗菌除螨、定量一顆不沾手不倒過量", "audience": "沒陽台只能室內晾衣的租屋族、大促囤日用品族", "price": "NT$426", "priority": "high"}, {"id": "gancharger", "name": "2", "url": "https://s.shopee.tw/5qADlSAYF6", "category": "3C書桌配件", "highlights": "月銷5000顆以上高人氣、氮化鎵體積小不卡延長線隔壁插孔、支援手機平板PD快充百元高CP值", "audience": "手機多裝置使用者、通勤隨身備用充電頭", "price": "NT$149", "priority": "high"}, {"id": "monitorlamp", "name": "3", "url": "https://s.shopee.tw/7Kz1YA6sU6", "category": "3C書桌配件", "highlights": "直接夾在螢幕上方完全不佔小書桌空間、非對稱光源照亮桌面不反光刺眼、改善宿舍檯燈死角", "audience": "住宿生、小書桌租屋族、夜間趕報告工程師", "price": "NT$380", "priority": "high"}, {"id": "electricblanket", "name": "4", "url": "https://s.shopee.tw/50b6lXgBdV", "category": "冬季保暖除濕", "highlights": "台灣110V電壓免轉接、耗電量遠低於大型電暖器更省租屋一度5元電費、法蘭絨材質支援定時與水洗", "audience": "怕冷租屋族、冬天手腳冰冷睡不著的人", "price": "NT$926", "priority": "high"}, {"id": "candlelamp", "name": "5", "url": "https://s.shopee.tw/4qHgZaFEcq", "category": "聖誕交換禮物", "highlights": "不用點火沒有黑煙更安全、租屋處禁止明火也能用、原木底座具備定時功能且附備用燈泡", "audience": "租屋族、喜歡房間儀式感、300元交換禮物", "price": "NT$298", "priority": "high"}, {"id": "powerbank", "name": "6", "url": "https://s.shopee.tw/3B9SaQBd4j", "category": "聖誕交換禮物", "highlights": "台灣知名3C品牌亞果元素、自帶線免多帶充電線、清楚標示Wh與CCC認證可安心帶上飛機出國", "audience": "出國旅遊族、通勤學生、500到600元交換禮物", "price": "NT$599", "priority": "high"}, {"id": "dehumidifier", "name": "7", "url": "https://s.shopee.tw/30q2Nq5rZ1", "category": "冬季保暖除濕", "highlights": "累積5000筆以上銷量、小體積靜音省電不佔套房走道、改善冬天北部租屋處衣櫃與角落潮濕悶味", "audience": "租屋小套房、學生宿舍、預算有限的除濕需求者", "price": "NT$1199", "priority": "high"}, {"id": "kangol", "name": "8", "url": "https://s.shopee.tw/6q2kwhrepe", "category": "品牌旗艦加碼", "highlights": "12月送禮活動5折起、經典帆布包與鐘型帽百搭不挑人、品牌授權正貨包裝體面", "audience": "大學生、情侶送禮、聖誕交換禮物族", "price": "", "priority": "high"}, {"id": "paulaschoice", "name": "9", "url": "https://s.shopee.tw/40iZZSOU93", "category": "品牌旗艦加碼", "highlights": "官方直營正貨保證、水楊酸身體乳與精華液明星品、官方旗艦店領券活動划算不怕買到假貨", "audience": "注重成分保養、怕買到水貨假貨的小資族", "price": "", "priority": "high"}, {"id": "speaker", "name": "11", "url": "https://s.shopee.tw/60TdxVD0mG", "category": "聖誕交換禮物", "highlights": "累積破萬筆銷量、支援TWS串聯立體聲並附音源線、三百多元價位男女收到都實用不踩雷", "audience": "聖誕300到500元交換禮物、租屋追劇聽歌族", "price": "NT$339", "priority": "high"}, {"id": "innisfree", "name": "12", "url": "https://s.shopee.tw/8VAyviHS2y", "category": "品牌旗艦加碼", "highlights": "韓系保養官方旗艦店、綠茶保濕系列與A醇修護組適合換季乾燥肌、官方組合贈品多", "audience": "學生族、小資女、冬季換季保濕需求者", "price": "", "priority": "normal"}, {"id": "handcream", "name": "13", "url": "https://s.shopee.tw/1CQoU8uhw", "category": "聖誕交換禮物", "highlights": "一盒5支不同香味可分送或放包包辦公室、質地清爽好吸收不黏鍵盤、禮盒包裝免另外包禮物", "audience": "上班族、冬天手乾裂的人、300元交換禮物安全牌", "price": "NT$328", "priority": "normal"}, {"id": "massagepillow", "name": "14", "url": "https://s.shopee.tw/qlXo017tX", "category": "聖誕交換禮物", "highlights": "針對肩胛骨與腰背穴位設計、靠在椅背或沙發就能按、適合送久坐上班族或長輩", "audience": "久坐電腦族、肩頸僵硬者、600元實用系禮物", "price": "NT$609", "priority": "normal"}, {"id": "damobencao", "name": "15", "url": "https://s.shopee.tw/9V3W7ccMFv", "category": "品牌旗艦加碼", "highlights": "台灣知名保健品牌官方館、12月活動雙券疊加回饋高、葉黃素與益生菌日常補給適合箱購囤貨", "audience": "長時間盯螢幕上班族、外食族、幫家人補貨的人", "price": "", "priority": "normal"}, {"id": "thermos", "name": "16", "url": "https://s.shopee.tw/9zzmie7R3r", "category": "冬季保暖除濕", "highlights": "304不鏽鋼內膽好清洗不留異味、累積破千銷量、冬天裝熱飲省下手搖飲與超商熱咖啡開銷", "audience": "通勤上班族、學生、隨身帶水省錢族", "price": "NT$450", "priority": "normal"}, {"id": "handwarmer", "name": "17", "url": "https://s.shopee.tw/4fyGMtILVP", "category": "冬季保暖除濕", "highlights": "磁吸分離式設計可兩隻手各握一個或跟另一半分享、開機速熱且可重複充電比拋棄式暖暖包環保省錢", "audience": "機車通勤族、早八學生、容易手冰冷的人", "price": "NT$158", "priority": "normal"}, {"id": "powerstrip", "name": "18", "url": "https://s.shopee.tw/6An4A7iENU", "category": "3C書桌配件", "highlights": "月銷破萬條、台灣製造符合新安規防火材質、過載自動斷電加上獨立開關不用反覆拔插頭更省待機電", "audience": "租屋族老舊插座安全升級、書桌家電多的人", "price": "NT$118", "priority": "normal"}, {"id": "phone-stand", "name": "19", "url": "https://s.shopee.tw/6VPfyHUsek", "category": "3C配件", "highlights": "角度可調、底座穩固、抬高視線減少低頭脖子痠", "audience": "學生、宿舍追劇、線上上課、上班族", "price": "", "priority": "low"}, {"id": "heater", "name": "20", "url": "https://s.shopee.tw/AKcd7M2i8n", "category": "冬季保暖除濕", "highlights": "台灣歌林家電品牌售後較安心、PTC陶瓷三秒瞬熱、可壁掛省地板空間且適合寒流洗澡前後暖房", "audience": "家有長輩寵物、小坪數租屋寒流保暖需求", "price": "NT$1880", "priority": "low"}, {"id": "wet-wipes", "name": "21", "url": "https://s.shopee.tw/2gCxPDbu3k", "category": "日用消耗品", "highlights": "無酒精純水不刺激、大抽數單價低、湊免運必備消耗品", "audience": "租屋族、小資族、家庭常備", "price": "", "priority": "low"}, {"id": "weighted-eye-mask", "name": "22", "url": "https://s.shopee.tw/60TPNO5RNH", "category": "居家助眠", "highlights": "遮光服貼不易透光、微重量包覆感幫助放鬆", "audience": "租屋族、淺眠、室友晚睡開燈的人", "price": "", "priority": "low"}], "categories": ["日用消耗囤貨", "3C書桌配件", "冬季保暖除濕", "聖誕交換禮物", "品牌旗艦加碼", "3C配件", "日用消耗品", "居家助眠"]};
+    const heroSec = document.getElementById("hero-section");
+    const heroGrid = document.getElementById("hero-grid");
+    if (DATA.campaigns.length > 0) {
+      heroSec.style.display = "block";
+      DATA.campaigns.forEach((c, idx) => {
+        const a = document.createElement("a");
+        a.href = c.url;
+        a.target = "_blank";
+        a.rel = "noopener noreferrer";
+        a.className = idx === 0 ? "hero-btn" : "hero-btn secondary";
+        a.innerHTML = `<span>${c.name}</span><span>立即領券 →</span>`;
+        heroGrid.appendChild(a);
+      });
+    }
+
+    let activeCat = "全部";
+    const tabsEl = document.getElementById("tabs");
+    const qEl = document.getElementById("q");
+    const listEl = document.getElementById("list");
+
+    function renderTabs() {
+      tabsEl.innerHTML = "";
+      ["全部", ...DATA.categories].forEach(cat => {
+        const btn = document.createElement("button");
+        btn.className = "tab" + (cat === activeCat ? " active" : "");
+        btn.textContent = cat;
+        btn.onclick = () => { activeCat = cat; renderTabs(); renderList(); };
+        tabsEl.appendChild(btn);
+      });
+    }
+
+    function renderList() {
+      const kw = qEl.value.trim().toLowerCase();
+      const filtered = DATA.items.filter(item => {
+        const matchCat = activeCat === "全部" || item.category === activeCat;
+        const blob = `${item.name} ${item.highlights} ${item.audience} ${item.category}`.toLowerCase();
+        return matchCat && (!kw || blob.includes(kw));
+      });
+      listEl.innerHTML = "";
+      filtered.forEach(item => {
+        const card = document.createElement("article");
+        card.className = "card";
+        const top = document.createElement("div");
+        top.className = "card-top";
+        const badge = document.createElement("span");
+        badge.className = "badge";
+        badge.textContent = item.category;
+        top.appendChild(badge);
+        if (item.price) {
+          const pr = document.createElement("span");
+          pr.className = "price";
+          pr.textContent = `參考價 ${item.price}`;
+          top.appendChild(pr);
+        }
+        const h2 = document.createElement("h2");
+        h2.textContent = item.name;
+        const desc = document.createElement("p");
+        desc.className = "desc";
+        desc.textContent = item.highlights;
+        const a = document.createElement("a");
+        a.className = "cta";
+        a.href = item.url;
+        a.target = "_blank";
+        a.rel = "noopener noreferrer";
+        a.textContent = "前往蝦皮查看優惠 →";
+        card.append(top, h2, desc, a);
+        listEl.appendChild(card);
+      });
+    }
+
+    qEl.addEventListener("input", renderList);
+    renderTabs();
+    renderList();
+  </script>
+</body>
+</html>
